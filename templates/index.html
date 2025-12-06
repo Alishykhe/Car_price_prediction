@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Price Prediction</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .model-info {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+        }
+
+        .info-item {
+            text-align: center;
+            margin: 5px;
+        }
+
+        .info-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .info-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+
+        .btn-predict {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102,126,234,0.4);
+        }
+
+        .btn-predict:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 30px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result h2 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+
+        .result .price {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .result .details {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 600;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .result .price {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚗 Car Price Prediction</h1>
+            <p>Get accurate price estimates using Machine Learning</p>
+            <div class="model-info">
+                <div class="info-item">
+                    <div class="info-label">Model Accuracy</div>
+                    <div class="info-value">{{ (r2_score * 100)|round(2) }}%</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Average Error</div>
+                    <div class="info-value">${{ mae|round(2) }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <form method="POST" action="/predict">
+                <div class="form-group">
+                    <label for="manufacturer">Manufacturer</label>
+                    <select name="manufacturer" id="manufacturer" required>
+                        <option value="">Select Manufacturer</option>
+                        {% for manufacturer in manufacturers %}
+                        <option value="{{ manufacturer }}" {% if input_data and input_data.manufacturer == manufacturer %}selected{% endif %}>
+                            {{ manufacturer }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="model">Model</label>
+                    <select name="model" id="model" required>
+                        <option value="">Select Model</option>
+                        {% for model in models %}
+                        <option value="{{ model }}" {% if input_data and input_data.model == model %}selected{% endif %}>
+                            {{ model }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="engine_size">Engine Size (L)</label>
+                    <input type="number" step="0.1" name="engine_size" id="engine_size" 
+                           placeholder="e.g., 2.0" required
+                           value="{{ input_data.engine_size if input_data else '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="fuel_type">Fuel Type</label>
+                    <select name="fuel_type" id="fuel_type" required>
+                        <option value="">Select Fuel Type</option>
+                        {% for fuel in fuel_types %}
+                        <option value="{{ fuel }}" {% if input_data and input_data.fuel_type == fuel %}selected{% endif %}>
+                            {{ fuel }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="year">Year of Manufacture</label>
+                    <input type="number" name="year" id="year" 
+                           placeholder="e.g., 2020" min="1980" max="2025" required
+                           value="{{ input_data.year if input_data else '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="mileage">Mileage (km)</label>
+                    <input type="number" name="mileage" id="mileage" 
+                           placeholder="e.g., 50000" required
+                           value="{{ input_data.mileage if input_data else '' }}">
+                </div>
+
+                <button type="submit" class="btn-predict">Predict Price</button>
+            </form>
+
+            {% if prediction %}
+            <div class="result">
+                <h2>Predicted Car Price</h2>
+                <div class="price">{{ prediction }}</div>
+                <div class="details">
+                    <div class="detail-row">
+                        <span class="detail-label">Manufacturer:</span>
+                        <span>{{ input_data.manufacturer }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Model:</span>
+                        <span>{{ input_data.model }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Engine Size:</span>
+                        <span>{{ input_data.engine_size }} L</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Fuel Type:</span>
+                        <span>{{ input_data.fuel_type }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Year:</span>
+                        <span>{{ input_data.year }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Mileage:</span>
+                        <span>{{ input_data.mileage|int }} km</span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
+                <label>Engine Size (L)</label>
+                <input type="number" step="0.1" name="engine_size" placeholder="e.g., 2.0" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Fuel Type</label>
+                <select name="fuel_type" required>
+                    <option value="">Select Fuel Type</option>
+                    {% for fuel in fuel_types %}
+                    <option value="{{ fuel }}">{{ fuel }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Year of Manufacture</label>
+                <input type="number" name="year" placeholder="e.g., 2015" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Mileage</label>
+                <input type="number" name="mileage" placeholder="e.g., 50000" required>
+            </div>
+            
+            <button type="submit">Predict Price</button>
+        </form>
+        
+        {% if prediction %}
+        <div class="result">
+            Predicted Price: {{ prediction }}
+        </div>
+        {% endif %}
+        
+        {% if error %}
+        <div class="error">
+            Error: {{ error }}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
