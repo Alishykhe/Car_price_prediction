@@ -17,15 +17,21 @@ with open('models/features.pkl', 'rb') as f:
 with open('models/info.pkl', 'rb') as f:
     info = pickle.load(f)
 
+# Load manufacturer-model mapping from dataset
+df = pd.read_csv('car_sales_data.csv')
+manufacturer_models = {}
+for manufacturer in df['Manufacturer'].unique():
+    models = df[df['Manufacturer'] == manufacturer]['Model'].unique().tolist()
+    manufacturer_models[manufacturer] = sorted(models)
+
 @app.route('/')
 def home():
-    manufacturers = list(encoders['Manufacturer'].classes_)
-    models_list = list(encoders['Model'].classes_)
-    fuel_types = list(encoders['Fuel type'].classes_)
+    manufacturers = sorted(list(encoders['Manufacturer'].classes_))
+    fuel_types = sorted(list(encoders['Fuel type'].classes_))
     
     return render_template('index.html', 
                          manufacturers=manufacturers,
-                         models=models_list,
+                         manufacturer_models=manufacturer_models,
                          fuel_types=fuel_types,
                          r2_score=info['r2_score'],
                          mae=info['mae'])
@@ -58,9 +64,9 @@ def predict():
         prediction = model.predict(input_data)[0]
         
         return render_template('index.html',
-                             manufacturers=list(encoders['Manufacturer'].classes_),
-                             models=list(encoders['Model'].classes_),
-                             fuel_types=list(encoders['Fuel type'].classes_),
+                             manufacturers=sorted(list(encoders['Manufacturer'].classes_)),
+                             manufacturer_models=manufacturer_models,
+                             fuel_types=sorted(list(encoders['Fuel type'].classes_)),
                              r2_score=info['r2_score'],
                              mae=info['mae'],
                              prediction=f"${prediction:,.2f}",
@@ -74,9 +80,9 @@ def predict():
                              })
     except Exception as e:
         return render_template('index.html',
-                             manufacturers=list(encoders['Manufacturer'].classes_),
-                             models=list(encoders['Model'].classes_),
-                             fuel_types=list(encoders['Fuel type'].classes_),
+                             manufacturers=sorted(list(encoders['Manufacturer'].classes_)),
+                             manufacturer_models=manufacturer_models,
+                             fuel_types=sorted(list(encoders['Fuel type'].classes_)),
                              r2_score=info['r2_score'],
                              mae=info['mae'],
                              error=str(e))
