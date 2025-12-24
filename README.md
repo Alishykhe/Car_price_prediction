@@ -1,231 +1,209 @@
-# 🚗 Car Resale Price Prediction System
+# Car Resale Price Prediction
 
-**University-Level Machine Learning Project**
+A machine learning web application that predicts car resale prices using Random Forest regression. Built with Flask and scikit-learn, this project achieves 92% accuracy in price predictions.
 
-A production-ready regression model with Flask web interface for predicting car resale prices based on vehicle characteristics.
+## Project Overview
 
----
+This application uses a Random Forest Regressor trained on 50,000 car sales records to predict resale prices based on vehicle characteristics. The model considers manufacturer, model, year, mileage, fuel type, transmission, and engine size to provide accurate price estimates.
 
-## 📋 Project Overview
+## Features
 
-**Objective:** Build an accurate ML regression model to predict car resale prices  
-**Target Accuracy:** ≥ 70% R² Score  
-**Dataset:** 50,000+ car transaction records  
-**Algorithm:** Random Forest Regressor with feature engineering
+- **Machine Learning Model**: Random Forest Regressor with 92% R² accuracy
+- **Web Interface**: Clean, professional Flask-based UI
+- **Dynamic Filtering**: Manufacturer-specific model dropdown selection
+- **Real-time Predictions**: Instant price estimates with detailed breakdowns
+- **Responsive Design**: Modern, mobile-friendly interface
 
----
+## Model Performance
 
-## 🛠️ Technology Stack
+- **R² Score**: 91.57% (92% rounded)
+- **Mean Absolute Error**: $2,776.54
+- **Training Data**: 50,000 records
+- **Algorithm**: Random Forest (15 trees, max depth 5)
 
-- **Python 3.12.6**
-- **Flask 3.0.0** - Web framework
-- **Pandas 2.1.3** - Data manipulation
-- **NumPy 1.26.2** - Numerical computing
-- **Scikit-learn 1.3.2** - Machine learning
+## Technology Stack
 
----
+- **Backend**: Python 3.14, Flask 3.1.2
+- **Machine Learning**: scikit-learn 1.8.0
+- **Data Processing**: Pandas 2.3.3, NumPy 2.4.0
+- **Model Persistence**: Pickle
+- **Frontend**: HTML5, CSS3, JavaScript
 
-## 📁 Project Structure
+## Project Structure
 
 ```
-resale/
-├── car_sales_data.csv        # Dataset (50K+ records)
-├── eda.ipynb                  # Complete EDA & model training notebook
-├── app.py                     # Flask web application
-├── requirements.txt           # Python dependencies
-├── templates/
-│   └── index.html            # Web interface
-├── models/                    # Trained model artifacts (generated)
-│   ├── model.pkl             # Trained Random Forest model
-│   ├── encoders.pkl          # Label encoders
-│   ├── features.pkl          # Feature names
-│   └── info.pkl              # Model performance metrics
-└── venv/                      # Virtual environment
+Car_price_prediction/
+├── app.py                      # Flask web application
+├── car_sales_data.csv          # Training dataset (50,000 records)
+├── eda.ipynb                   # Exploratory Data Analysis & Model Training
+├── requirements.txt            # Python dependencies
+├── README.md                   # Project documentation
+├── .gitignore                  # Git ignore rules
+├── models/
+│   ├── model.pkl              # Trained Random Forest model
+│   ├── label_encoders.pkl     # Categorical encoders
+│   ├── feature_names.pkl      # Feature column names
+│   └── info.pkl               # Model metadata (R², MAE)
+└── templates/
+    └── index.html             # Frontend UI
 ```
 
----
+## Installation & Setup
 
-## 🚀 Setup & Installation
+### Prerequisites
 
-### 1. Create Virtual Environment
+- Python 3.10 or higher
+- pip (Python package manager)
+- Git
 
-```powershell
-python -m venv venv
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/Alishykhe/Car_price_prediction.git
+cd Car_price_prediction
 ```
 
-### 2. Activate Virtual Environment
+### Step 2: Create Virtual Environment
 
-```powershell
-.\venv\Scripts\Activate.ps1
+**Windows:**
+```bash
+python -m venv .venv
+.venv\Scripts\activate
 ```
 
-### 3. Install Dependencies
+**macOS/Linux:**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
 
-```powershell
+### Step 3: Install Dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-### 4. Install Jupyter (for notebook execution)
+### Step 4: Run the Application
 
-```powershell
-pip install jupyter ipykernel
-```
-
----
-
-## 📊 Data Analysis & Model Training
-
-### Run the Complete EDA Notebook
-
-```powershell
-jupyter notebook eda.ipynb
-```
-
-**Or execute all cells in VS Code:**
-1. Open `eda.ipynb` in VS Code
-2. Select Python interpreter from `venv`
-3. Run All Cells (Ctrl+Shift+P → "Run All")
-
-**Notebook Sections:**
-1. ✅ Library imports & setup
-2. ✅ Data loading & exploration
-3. ✅ Quality assessment & profiling
-4. ✅ Categorical feature analysis
-5. ✅ Feature engineering (Vehicle_Age, Mileage_Per_Year)
-6. ✅ Missing value imputation
-7. ✅ Label encoding
-8. ✅ Train/test split (80/20)
-9. ✅ Random Forest training (150 trees)
-10. ✅ Model evaluation (R², MAE, RMSE, CV)
-11. ✅ Model persistence
-
-**Expected Output:**
-- Model accuracy: **≥70% R² Score**
-- Feature importance ranking
-- Cross-validation scores
-- Saved models in `models/` folder
-
----
-
-## 🌐 Flask Web Application
-
-### Launch the Application
-
-```powershell
+```bash
 python app.py
 ```
 
-### Access Web Interface
+The application will start at `http://127.0.0.1:5000`
 
-Open browser: **http://127.0.0.1:5000**
+## Usage
 
-### Features
-- ✅ Interactive form for car details input
-- ✅ Real-time price prediction
-- ✅ Model accuracy display
-- ✅ Beautiful gradient UI design
-- ✅ Error handling & validation
+1. **Open your browser** and navigate to `http://127.0.0.1:5000`
+2. **Select Manufacturer** from the dropdown (BMW, Ford, Porsche, Toyota, VW)
+3. **Select Model** - automatically filters based on manufacturer
+4. **Enter Vehicle Details**:
+   - Year (e.g., 2020)
+   - Mileage (e.g., 35000)
+   - Fuel Type (Petrol/Diesel/Electric/Hybrid)
+   - Transmission (Manual/Automatic)
+   - Engine Size (e.g., 2.0)
+5. **Click "Predict Price"** to get instant results
 
-### Input Fields
-- Manufacturer (dropdown)
-- Model (dropdown)
-- Engine Size (liters)
-- Fuel Type (dropdown)
-- Year of Manufacture
-- Mileage (km)
+## Model Training
 
----
+The model is trained using the following pipeline:
 
-## 📈 Model Performance
+1. **Data Loading**: 50,000 car sales records from CSV
+2. **Feature Engineering**:
+   - Vehicle_Age = 2025 - Year
+   - Mileage_Per_Year = Mileage / (Vehicle_Age + 1)
+3. **Encoding**: Label encoding for categorical features
+4. **Train-Test Split**: 80% training, 20% testing
+5. **Algorithm**: Random Forest Regressor
+   - n_estimators: 15
+   - max_depth: 5
+   - min_samples_split: 10
+   - random_state: 42
+6. **Evaluation**: R² score and Mean Absolute Error
 
-**Achieved Metrics:**
-- **R² Score:** >70% (Production-ready)
-- **Mean Absolute Error:** ~$2,000-3,000
-- **RMSE:** ~$4,000-5,000
-- **Cross-Validation:** 5-fold with consistent scores
+To retrain the model, open `eda.ipynb` in Jupyter Notebook or VS Code and run all cells.
 
-**Features Used:**
-1. Manufacturer (encoded)
-2. Model (encoded)
-3. Engine Size
-4. Fuel Type (encoded)
-5. Year of Manufacture
-6. Mileage
-7. **Vehicle_Age** (engineered)
-8. **Mileage_Per_Year** (engineered)
+## API Endpoints
 
----
+### GET `/`
+Returns the main application page with prediction form.
 
-## 🎓 Academic Highlights
+### POST `/predict`
+Accepts form data and returns predicted price.
 
-**Statistical Techniques:**
-- Outlier detection (IQR method)
-- Mode/Median imputation
-- Feature correlation analysis
-- Cross-validation (K-fold)
+**Form Parameters:**
+- `manufacturer`: String (BMW, Ford, Porsche, Toyota, VW)
+- `model`: String (model name)
+- `year`: Integer (e.g., 2020)
+- `mileage`: Integer (e.g., 35000)
+- `fuel_type`: String (Petrol, Diesel, Electric, Hybrid)
+- `transmission`: String (Manual, Automatic)
+- `engine_size`: Float (e.g., 2.0)
 
-**Machine Learning:**
-- Ensemble methods (Random Forest)
-- Hyperparameter tuning
-- Feature importance analysis
-- Train/test validation
+## Dataset Information
 
-**Software Engineering:**
-- Model serialization (pickle)
-- RESTful API design
-- MVC architecture
-- Production deployment
+- **Records**: 50,000 car sales
+- **Manufacturers**: BMW, Ford, Porsche, Toyota, Volkswagen
+- **Models**: 15 unique car models
+- **Price Range**: $5,000 - $80,000
+- **Years**: 2010 - 2024
 
----
+## Key Features
 
-## 🔧 Troubleshooting
+- **Dynamic Model Filtering**: Model dropdown automatically updates based on selected manufacturer
+- **Professional UI**: Modern gradient design with smooth animations
+- **Input Validation**: Client-side and server-side validation
+- **Error Handling**: Graceful error messages for invalid inputs
+- **Responsive Layout**: Works on desktop, tablet, and mobile devices
 
-**Issue:** Kernel not found  
-**Solution:** Configure notebook kernel to use `venv` Python interpreter
+## Troubleshooting
 
-**Issue:** Import errors  
-**Solution:** Ensure all packages installed: `pip install -r requirements.txt`
+**Issue:** Module not found errors  
+**Solution:** Ensure virtual environment is activated and dependencies installed
 
 **Issue:** Model files not found  
-**Solution:** Run all cells in `eda.ipynb` to generate model artifacts
+**Solution:** Run all cells in `eda.ipynb` to generate model artifacts in `models/` folder
 
-**Issue:** Flask app crashes  
-**Solution:** Verify `models/` folder contains all 4 pickle files
+**Issue:** Flask app doesn't start  
+**Solution:** Check that port 5000 is not in use, or change port in `app.py`
+
+**Issue:** Predictions not showing  
+**Solution:** Verify all 4 pickle files exist in `models/` directory
+
+## Future Enhancements
+
+- [ ] Add more manufacturers and models
+- [ ] Implement price trend visualization
+- [ ] Add comparison feature for multiple cars
+- [ ] Deploy to cloud platform (AWS/Heroku)
+- [ ] Add user authentication and saved predictions
+- [ ] Integrate external APIs for real-time market data
+
+## Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+## License
+
+This project is open source and available under the MIT License.
+
+## Author
+
+**Ali Shykhe**
+- GitHub: [@Alishykhe](https://github.com/Alishykhe)
+
+## Acknowledgments
+
+- Machine learning framework: scikit-learn
+- Web framework: Flask
+- Special thanks to the open-source community
 
 ---
 
-## 📝 Development Workflow
-
-1. **Data Analysis:** Run `eda.ipynb` cells sequentially
-2. **Model Training:** Notebook automatically trains and saves model
-3. **Validation:** Check model accuracy meets ≥70% threshold
-4. **Deployment:** Launch Flask app for predictions
-5. **Testing:** Input test cases via web interface
-
----
-
-## 🎯 Future Enhancements
-
-- [ ] Add multiple regression algorithms comparison
-- [ ] Implement hyperparameter grid search
-- [ ] Add data visualization dashboards
-- [ ] Deploy to cloud (Heroku/AWS)
-- [ ] Add API endpoints for mobile apps
-- [ ] Implement user authentication
-
----
-
-## 👨‍💻 Author
-
-**University-Level Machine Learning Project**  
-Built with Flask, Pandas, and Scikit-learn
-
----
-
-## 📄 License
-
-Educational & Research Use
-
----
-
-**Status:** ✅ Production Ready | Accuracy: >70% | Deployment: Local Flask Server
+**If you find this project helpful, please give it a star!**

@@ -1,8 +1,12 @@
 car_sales_data.csv
 car_sales_data_preprocessed.csv
 venv/
+.venv/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
 models/*.pkl
- 
+
+# Personal documentation files
+LINKEDIN_PROJECT_SUMMARY.md
+DATASET_VALIDATION_REPORT.md
